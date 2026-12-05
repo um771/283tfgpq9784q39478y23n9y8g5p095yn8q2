@@ -226,7 +226,7 @@ footer { text-align: center; color: #5b6378; font-size: 11px; padding: 24px 0 40
   <h1>📖 小説生成プロンプト ジェネレーター</h1>
   <p>ワンクリックで「AIに渡す小説生成プロンプト」を作成してクリップボードへコピー。毎回ランダムな組み合わせで出力します。</p>
   <div class="link-btns">
-    <a class="link-btn arena" href="https://arena.ai/text" target="_blank" rel="noopener noreferrer">⚡ Arena.ai</a>
+    <a class="link-btn arena" href="https://arena.ai/code" target="_blank" rel="noopener noreferrer">⚡ Arena.ai</a>
     <a class="link-btn" href="https://github.com/um771/283tfgpq9784q39478y23n9y8g5p095yn8q2" target="_blank" rel="noopener noreferrer">🐙 GitHub リポジトリ</a>
   </div>
 </header>
@@ -277,8 +277,11 @@ footer { text-align: center; color: #5b6378; font-size: 11px; padding: 24px 0 40
         <tbody id="slotBody"></tbody>
       </table>
       <div style="margin-top:10px;">
-        <label for="customTailText" style="font-size:12px;color:var(--text-dim);">📌 末尾追加テキスト（「今回の視点は～」と「文字数は～文字」の間にそのまま挿入。未入力なら追加なし）</label>
-        <textarea id="customTailText" rows="3" placeholder="未入力（既定）なら何も追加されません。書いた文章は改行もそのまま保持され、他の設定と同様にこのブラウザへ自動保存されます。" style="width:100%;background:#0c0e14;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;font-size:12px;resize:vertical;box-sizing:border-box;margin-top:4px;"></textarea>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+          <label for="customTailText" style="font-size:12px;color:var(--text-dim);flex:1;">📌 末尾追加テキスト（視点行と文字数行の間に挿入。空欄なら追加なし）</label>
+          <button id="customTailPreset" type="button" title="指定文で上書き" aria-label="指定文で上書き" style="background:var(--bg3);color:var(--text-dim);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:13px;line-height:1.2;cursor:pointer;">↺</button>
+        </div>
+        <textarea id="customTailText" rows="3" placeholder="空欄なら追加なし。入力内容はこのブラウザへ自動保存されます。" style="width:100%;background:#0c0e14;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;font-size:12px;resize:vertical;box-sizing:border-box;margin-top:4px;"></textarea>
       </div>
     </section>
 
@@ -318,9 +321,9 @@ footer { text-align: center; color: #5b6378; font-size: 11px; padding: 24px 0 40
         <li><b>マルコフ.txt や 最後.txt、各キャラ資料をリポジトリ上で編集して保存 → このページで生成</b> すれば、最新版が反映されます（毎回最新を取得）。</li>
         <li>資料オンリーモード（-1／3）では、11資料のキャラ計29名に対して優先度をランダム設定し、上から所属する資料（二次創作・超加速・ラボ組・学校組・またんき・フサギコ・ぃょぅ・ツン・渡辺さん・ハイン・でぃ）のtxtを追加していき、文字数上限に収まる順番までをプロンプト先頭へ追加します。<b>視点キャラ固定時は固定キャラの所属txtが採用されていることを確認し、不採用ならリトライします</b>（例：ブーン固定なのに二次創作.txt不採用、という破綻は起きません。優先度の順序自体は改変しません）。</li>
         <li><b>一人称視点指定（全モード共通）</b>：<b>一人称視点指定レート（％・既定50）</b>の確率で、末尾固定ブロックの <code>今回の視点は[ ～ ]です</code> の直後に<b>空行を挟まず</b> <code>一人称視点の形式で書くこと</code> を追加します（トーンブロックの後・<code>文字数は～文字</code> の前の固定位置）。ヒットした回は視点なしレート・視点モード0を無視して必ず視点行を出します（続き.txtによる視点抑止中を除く）。資料オンリーモードの設定値（-1／2／3およびランダム）に関係なく全モードで動作します。</li>
-        <li><b>末尾追加テキスト（全モード共通）</b>：「データファイル（参照元）」枠の下部にある入力欄に書いた文章を、末尾固定ブロックの <code>今回の視点は～</code>（視点行がある場合はその直後・一人称指定行よりも後）と <code>文字数は～文字</code> の間にそのまま挿入します（構造タグ行 <code>［…］</code> と同じく独立ブロック扱いで、改行も保持されます）。<b>未入力（既定）なら何も追加されません。</b>ブロックランダム順モードでも常にこの固定位置に出ます。入力内容は他の設定と同様にブラウザへ自動保存され、「すべて初期状態に戻す」で消去されます。</li>
+        <li><b>末尾追加テキスト（全モード共通）</b>：「データファイル（参照元）」枠の下部にある入力欄の文章を、末尾固定ブロックの <code>今回の視点は～</code>（視点行がある場合はその直後・一人称指定行よりも後）と <code>文字数は～文字</code> の間に挿入します（改行も保持されます）。初期値には本文以外を出力しないための指示文が入り、右側の小ボタンでその文を入力欄へ上書きできます。空欄なら何も追加されません。入力内容はブラウザへ自動保存され、「すべて初期状態に戻す」で初期値に戻ります。</li>
         <li><b>冒頭／終盤の骨格カード生成（構造層・既定ON）</b>：辞書は<b>既存の <code>冒頭スロット.txt</code> / <code>終盤スロット.txt</code> と同じファイル</b>から読み、中身を自動判別します。<code>#AXIS</code>／<code>#TEXT</code> を含む<b>骨格辞書形式</b>が入っていた場合はこちらを優先し、冒頭の型・決着機構・犠牲・決着の確定度など独立した軸から<b>物語骨格カード</b>を1枚抽選して「冒頭は、〜」「終盤は、〜」を合成します。<code>#AXIS</code>／<code>#TEXT</code> を含まない辞書では骨格カードは生成されず、マルコフ代替に回ります。辞書はリポジトリ上で編集するだけで反映されます。辞書の軸値には <code>文{…}</code>／<code>句{…}</code> の文章化テンプレートを書けます。部品は <code>+</code> で区切り、<code>#軸名</code> で軸値を、<code>=文字列</code> で固定文字列を、<code>スロット名@#軸名</code> で他の軸の値をタグにした語彙絞り込みを表します。スロット名が「・」で終わるときは、その軸の値をスロット名に連結して語彙プールを選び分けます（<code>被り名詞・@#被り対象</code> → スロット「<code>被り名詞・道具</code>」）。これにより「何が×どう壊れるか×いつ×どこで」のように軸を直交させて問題を合成でき、語彙を1行足すたびに掛け算で組合せが増えます。文法の一致は語彙と軸に付けた条件で担保します。<code>#KEY</code> 行では、意味的重複のリジェクションで比べる軸だけを指定できます。単語ではなく<b>物語機能</b>を分散させることで、「日常→異変発見→調査・逃走」「能力ルール対決→条件反転→犠牲」への収束を防ぎます。直近の生成履歴で出過ぎた軸の重みは自動的に下がり、直近カードと物語機能が近い組合せは引き直されます（意味的重複のリジェクション）。履歴はブラウザの localStorage に保存され、ページをまたいで偏りが補正されます。生成した行の直後には抽選カードの中身を<code>［冒頭の型=…｜…｜犠牲=…］</code>（終盤は<code>［終盤の形式=…｜決着機構=…｜…］</code>）の<b>構造タグとしてプロンプト本体に同梱</b>し、執筆AIが物語機能から逃げられないようにします。特に犠牲=死亡は、ぼかさず<b>死亡エンドとして直接描くよう指示文で強制</b>します。</li>
-        <li><b>フロー指示文</b>：骨格カードで組み立てた1行の直後には、抽選された骨格の各項目を執筆AIへ強制する指示文（構造タグ <code>［…］</code> とセット）を置きます。マルコフ連鎖で組み立てた1行の直後には、文が破綻していても意図を補完して強引に解釈させる指示を含めた文を置きます。<b>「冒頭は、〜」「終盤は、〜」の行自体は毎回必ず入り</b>、<b>骨格カード生成レート（％・既定50）</b>が「この行が骨格カード由来になる確率」を決めます（骨格を外した場合・辞書が取得できない場合・試行回数内に合格文が出ない場合は、マルコフ連鎖で1行を組み立てます）。</li>
+        <li><b>フロー指示文</b>：骨格カードで組み立てた1行の直後には、抽選された骨格の各項目を執筆AIへ強制する指示文（構造タグ <code>［…］</code> とセット）を置きます。マルコフ連鎖で組み立てた1行の直後には、文が破綻していても意図を補完して強引に解釈させる指示を含めた文を置きます。<b>「冒頭は、〜」「終盤は、〜」の行自体は毎回必ず入り</b>、<b>骨格カード生成レート（％・既定10）</b>が「この行が骨格カード由来になる確率」を決めます（骨格を外した場合・辞書が取得できない場合・試行回数内に合格文が出ない場合は、マルコフ連鎖で1行を組み立てます）。</li>
         <li><b>ブロックランダム順モード</b>（デフォルトOFF）をONにすると、プロンプトの各ブロック（採用キャラ資料群・関係ルール・SS.txt・共通.txt・各マルコフ＋区切り・最後.txt・キャラテンプレ・冒頭／終盤／テーマ／トーン等）を毎回ランダムな順番に並べ替えます。<b>「視点提示 → 文字数指定」の2つだけはシャッフルされず、常に最後の固定位置</b>（一人称指定行は視点提示の一部として同じく固定）です。「マルコフ文＋これは資料です」等のペアは順序のまま維持されます。</li>
         <li><b>資料オンリーモード2／3のマルコフ素材</b>：1本目は <code>SS.txt</code>・キャラ資料11件・<code>共通.txt</code> を連結したものを素材にし、2本目は <code>マルコフ.txt</code> 単体を素材にします。素材の範囲はキャラ資料の採用結果に依存せず、全資料を対象にします。資料オンリーモード2／3のマルコフ行の直後には <code>---</code> と資料注記、その他のモードのマルコフ行の直後には <code>↑</code> と資料注記を置きます。</li>
         <li><b>モード2の汎用キャラクター一覧</b>：詳細キャラ資料を持つ29名の行を、キャラテンプレ提示数に関わらず常に一覧へ載せます。固定枠29行の並び順は生成のたびにシャッフルし、視点キャラの行だけを一覧の先頭へ置きます。一覧は固定枠の後ろに、キャラテンプレ提示数（既定12〜40）の枠だけ残りの行からランダムに加えたものになります。モード2は詳細資料の本文をプロンプトへ入れないため、一覧に載るのは <code>キャラテンプレ.txt</code> の行だけです。</li>
@@ -1961,16 +1964,16 @@ var NovelGen = (function () {
     return c;
   }
 
-  function generateMarkovOneLiner(text, order, charLimit, P, cacheKey) {
-    // py では「1行マルコフは常に精度4・揺らぎなしで固定」
+  function generateMarkovOneLiner(text, order, charLimit, P, cacheKey, randomizePrecision) {
+    // フローのマルコフ代替行と最後の題材断片は、行ごとに精度2〜4を抽選する。
+    // この指定のない1行マルコフ（例：台詞素材）は精度4固定。
     if (!text) return '';
     var cleaned = stripMarkdown(text);
     if (!cleaned.trim()) return '';
     var isEnglish = isEnglishText(cleaned);
-    var baseOrder = 4;
-    // ★ キャッシュキーはテキストを含まないため、複数コーパスで1行生成する
-    //   場合は呼び出し側で必ず個別の cacheKey を渡すこと（テーマ='__one' /
-    //   冒頭='__one_opening'）。渡さないと先に構築したチェーンを使い回す。
+    var baseOrder = randomizePrecision ? randint(2, 4) : 4;
+    // ★ キャッシュキーはテキストを含まないため、異なるコーパスで1行生成する
+    //   場合は呼び出し側で個別の cacheKey を渡すこと。次数はキャッシュキーに含まれる。
     var chain = getChain(cleaned, baseOrder, cacheKey || '__one');
     if (!chain) return '';
     var s = generateSentence(chain, baseOrder, isEnglish, P.markovSentenceMinChars, P.markovSentenceMaxChars);
@@ -1989,12 +1992,11 @@ var NovelGen = (function () {
     return s;
   }
 
-  // ★ 冒頭／終盤パターンの「注入レートを外した」場合の代替文。
-  //   冒頭.txt／終盤.txt は使わず、題材断片の注記（THEME_NOTE）と
-  //   まったく同じアルゴリズム（マルコフ.txt・精度4固定の1行マルコフ）で
-  //   文を作り、「冒頭は、〜」「終盤は、〜」の形式で返す（括弧は付けない）。
+  // ★ 冒頭／終盤の骨格・スロット行を生成できない場合の代替文。
+  //   マルコフ.txtから1行を作り、「冒頭は、〜」「終盤は、〜」の形式で返す。
+  //   1行ごとに精度2〜4を独立抽選し、その行の連鎖では次数を固定する。
   function generateFlowFallbackLine(prefix, markovText, charLimit, P, cacheKey) {
-    var body = generateMarkovOneLiner(markovText, 4, Math.max(10, charLimit - prefix.length), P, cacheKey);
+    var body = generateMarkovOneLiner(markovText, 4, Math.max(10, charLimit - prefix.length), P, cacheKey, true);
     if (!body) return '';
     // 先頭の記号や重複した接頭辞を落として、prefix と自然に繋げる
     body = body.replace(/^[\s、。・「」（）()]+/, '');
@@ -2068,8 +2070,7 @@ var NovelGen = (function () {
   //   形式の構造タグ行として同じブロックに同梱する。
   //   プロンプトを受ける執筆AIは物語機能の指定から逃げられなくなり、
   //   特に犠牲=死亡を勝手に回避できなくなる。
-  //   失敗・不発時は 題材断片の注記（THEME_NOTE）とまったく同じ
-  //     マルコフ.txt・精度4固定の1行マルコフで代用する（「冒頭は、」「終盤は、」の形）。
+  //   失敗・不発時はマルコフ.txtから1行を作って代用し、行ごとに精度2〜4を独立抽選する。
   //   ※ 冒頭.txt／終盤.txt をコーパスにするマルコフは冒頭・終盤行には使わない。
   // ============================================================
   var SKEL_DICT_CACHE = {};
@@ -2123,7 +2124,7 @@ var NovelGen = (function () {
     var baseOrder = Math.max(1, Math.floor(order));
     var candidateOrders;
     if (P.markovFluctuation === 1) {
-      candidateOrders = [Math.max(1, baseOrder - 1), baseOrder];
+      candidateOrders = [1, 2, 3, 4];
     } else {
       candidateOrders = [baseOrder];
     }
@@ -2648,7 +2649,7 @@ var NovelGen = (function () {
       if (remO > 0) {
         var op = '';
         var opFromSkel = false;
-        if (Math.random() * 100 < numOr(P.skeletonRate, 50)) {
+        if (Math.random() * 100 < numOr(P.skeletonRate, 10)) {
           op = generateSkeletonFlowLine('冒頭', files, Math.min(160, remO), P);
           opFromSkel = !!op;
         }
@@ -2672,7 +2673,7 @@ var NovelGen = (function () {
       if (remE > 0) {
         var en = '';
         var enFromSkel = false;
-        if (Math.random() * 100 < numOr(P.skeletonRate, 50)) {
+        if (Math.random() * 100 < numOr(P.skeletonRate, 10)) {
           en = generateSkeletonFlowLine('終盤', files, Math.min(160, remE), P);
           enFromSkel = !!en;
         }
@@ -2691,7 +2692,7 @@ var NovelGen = (function () {
     if (P.useLastMarkovLineMode === 1) {
       var left4 = maxChar - baseLen;
       var fragLimit = Math.max(1, Math.min(120, left4 - THEME_NOTE.length - 1));
-      var oneLine = generateMarkovOneLiner(files.markov, MARKOV_ORDER, fragLimit, P);
+      var oneLine = generateMarkovOneLiner(files.markov, MARKOV_ORDER, fragLimit, P, '__one_theme', true);
       if (!oneLine) oneLine = fallbackThemeFragment(files.markov, fragLimit);
       var themeBlock = oneLine + '\n' + THEME_NOTE;
       // 残りが枯渇しても必ず挿入する。上限を断片分だけ繰り上げ、後続の固定ブロックも守る。
@@ -3182,7 +3183,7 @@ var NovelGen = (function () {
       if (remO > 0) {
         var op = '';
         var opFromSkel = false;
-        if (Math.random() * 100 < numOr(P.skeletonRate, 50)) {
+        if (Math.random() * 100 < numOr(P.skeletonRate, 10)) {
           op = generateSkeletonFlowLine('冒頭', files, Math.min(160, remO), P);
           opFromSkel = !!op;
         }
@@ -3206,7 +3207,7 @@ var NovelGen = (function () {
       if (remE > 0) {
         var en = '';
         var enFromSkel = false;
-        if (Math.random() * 100 < numOr(P.skeletonRate, 50)) {
+        if (Math.random() * 100 < numOr(P.skeletonRate, 10)) {
           en = generateSkeletonFlowLine('終盤', files, Math.min(160, remE), P);
           enFromSkel = !!en;
         }
@@ -3226,7 +3227,7 @@ var NovelGen = (function () {
     if (P.useLastMarkovLineMode === 1) {
       var remaining4 = maxChar - currentLen;
       var fragLimit2 = Math.max(1, Math.min(120, remaining4 - THEME_NOTE.length - 1));
-      var oneLine = generateMarkovOneLiner(files.markov, MARKOV_ORDER, fragLimit2, P);
+      var oneLine = generateMarkovOneLiner(files.markov, MARKOV_ORDER, fragLimit2, P, '__one_theme', true);
       if (!oneLine) oneLine = fallbackThemeFragment(files.markov, fragLimit2);
       var themeBlock2 = oneLine + '\n' + THEME_NOTE;
       // 残りが枯渇しても必ず挿入する。上限を断片分だけ繰り上げ、後続の固定ブロックも守る。
@@ -4238,6 +4239,8 @@ NovelGen.setNovelData(NOVEL_DATA);
     { id: 'tsuzuki',     label: '続き.txt',   repoFile: '続き.txt',   defMode: 'none',   note: '長さで末尾指示が変わる（無ければ無し）' },
   ];
 
+  var DEFAULT_CUSTOM_TAIL_TEXT = 'シンプルな黒UIにすること。本文以外の要素（豪華なUI装飾・演出・画像・設定資料・視点、文字数などのメタ情報等）を絶対に入れてはいけない。';
+
   var DEFAULT_PARAMS = {
     // 基本
     shuryoOnlyMode: 0,        // 0=ランダム / -1=通常（キャラ優先度） / 2=モード2 / 3=モード3（モード1は欠番）
@@ -4247,7 +4250,7 @@ NovelGen.setNovelData(NOVEL_DATA);
     heroMode: -1,             // -1=ランダム / 0=視点なし / 1=必ず視点
     useLastMarkovLineMode: 1, // 題材断片の提示 1=ON / 0=OFF
     useSkeletonEngine: 1,     // 冒頭／終盤の1行を 冒頭骨格.txt／終盤骨格.txt の骨格カード（構造層）で作る 1=ON / 0=OFF（OFFまたは辞書不備・失敗時はマルコフ代替）
-    skeletonRate: 50,         // 冒頭／終盤フロー行が骨格カード由来になる率（％）。外れた場合・失敗時は テーマ行と同じマルコフ.txtの1行マルコフで代用（行自体は必ず入る）
+    skeletonRate: 10,         // 冒頭／終盤フロー行が骨格カード由来になる率（％）。外れた場合・失敗時は テーマ行と同じマルコフ.txtの1行マルコフで代用（行自体は必ず入る）
     useOpeningMarkovMode: 1,  // 冒頭フロー行（骨格→スロット→マルコフ代替）を入れる 1=ON / 0=OFF
     useEndingMarkovMode: 1,   // 終盤フロー行（骨格→スロット→マルコフ代替）を入れる 1=ON / 0=OFF
     charTemplateMin: 12,      // キャラテンプレ提示数の下限（全mode共通・毎回この範囲で変動）
@@ -4256,15 +4259,15 @@ NovelGen.setNovelData(NOVEL_DATA);
     doubleHeroRate: 20,       // 視点キャラ2人レート（％）
     noHeroRate: 20,           // 視点なしレート（％）
     firstPersonRate: 50,      // 一人称視点指定レート（％）全モード共通。この確率で視点行の直後に空行なしで「一人称視点の形式で書くこと」を追加（ヒット時は視点なしを無視して必ず視点行を出す）
-    charCountMin: 9000,
+    charCountMin: 20000,
     charCountMax: 30000,
     markovLinesMax: 1000,
     maxToneCount: 10,
-    customTailText: '',     // 末尾追加テキスト。「今回の視点は～」と「文字数は～文字」の間にそのまま挿入（空＝追加なし）。入力欄はデータファイル枠の下部
+    customTailText: DEFAULT_CUSTOM_TAIL_TEXT, // 末尾追加テキスト。初期値は本文以外を出力しない指示
     // 上級
     fixedHero: '',            // 視点キャラ固定（''=ランダム従来通り / 29名のいずれか、または group:◯◯ で「そのグループの誰か」をクリックごとに抽選）
-    markovOrder: 0,           // 0=ランダム(1〜5) / 1〜5=固定
-    markovFluctuation: 1,     // 1=ON / -1=OFF
+    markovOrder: 0,           // 揺らぎOFF時に使用。0=ランダム(1〜5) / 1〜5=固定
+    markovFluctuation: 1,     // 1=各文で次数1〜4を抽選 / -1=指定次数固定
     markovLinesMin: 1,
     markovLinesMaxShuryo: 1000,
     maxChar: 119000,
@@ -4300,8 +4303,8 @@ NovelGen.setNovelData(NOVEL_DATA);
     { key: 'maxToneCount', label: 'トーン最大選出数', type: 'number', min: 0 },
     { key: 'fixedHero', label: '視点キャラ固定（今回の視点は～）', type: 'select-str', adv: true,
       options: [['', '0: ランダム（従来通り）'], ['group:nijisousaku', '二次創作の誰か（ランダム）'], ['group:choukasoku', '超加速の誰か（ランダム）'], ['group:lab', 'ラボ組の誰か（ランダム）'], ['group:school', '学校組の誰か（ランダム）'], ['group:host', 'ホスト組の誰か（ランダム）'], ['ブーン', 'ブーン（二次創作）'], ['ドクオ', 'ドクオ（二次創作）'], ['クー', 'クー（二次創作）'], ['シュー', 'シュー（二次創作）'], ['モララー', 'モララー（二次創作）'], ['ギコ', 'ギコ（二次創作）'], ['ショボン', 'ショボン（二次創作）'], ['シャキン', 'シャキン（二次創作）'], ['兄者', '兄者（二次創作）'], ['弟者', '弟者（二次創作）'], ['モナー', 'モナー（超加速）'], ['ロマネスク', 'ロマネスク（超加速）'], ['しぃ', 'しぃ（超加速）'], ['つー', 'つー（超加速）'], ['ミセリ', 'ミセリ（超加速）'], ['トソン', 'トソン（超加速）'], ['フォックス', 'フォックス（ラボ組）'], ['花瓶', '花瓶（ラボ組）'], ['ヒート', 'ヒート（ラボ組）'], ['デレ', 'デレ（学校組）'], ['キュート', 'キュート（学校組）'], ['ペニサス', 'ペニサス（学校組）'], ['またんき', 'またんき（ホスト組）'], ['フサギコ', 'フサギコ（ホスト組）'], ['ぃょぅ', 'ぃょぅ（ホスト組）'], ['ツン', 'ツン'], ['渡辺さん', '渡辺さん'], ['ハイン', 'ハイン'], ['でぃ', 'でぃ']] },
-    { key: 'markovOrder', label: 'マルコフ次数（0=ランダム1〜5）', type: 'number', min: 0, max: 5, adv: true },
-    { key: 'markovFluctuation', label: 'マルコフ精度の揺らぎ', type: 'select', options: [[1, '1: ON'], [-1, '-1: OFF']], adv: true },
+    { key: 'markovOrder', label: 'マルコフ次数（揺らぎOFF時に適用。0=ランダム1〜5）', type: 'number', min: 0, max: 5, adv: true },
+    { key: 'markovFluctuation', label: 'マルコフ精度の揺らぎ', type: 'select', options: [[1, '1: ON（文ごとに1〜4を抽選）'], [-1, '-1: OFF（指定次数固定）']], adv: true },
     { key: 'mergeMarkovSourcesMode', label: '複数マルコフ1/2合算モード', type: 'select', options: [[1, '1: ON（1/2で均等補完して合算）'], [0, '0: OFF（常に2本）']], adv: true },
     { key: 'markovLinesMin', label: 'マルコフ最小行数', type: 'number', min: 1, adv: true },
     { key: 'markovLinesMaxShuryo', label: '資料オンリー時のマルコフ最大行数（上限1000）', type: 'number', min: 1, max: 1000, adv: true },
@@ -4867,6 +4870,11 @@ NovelGen.setNovelData(NOVEL_DATA);
       state.params.customTailText = $('customTailText').value;
       saveState();
     });
+    $('customTailPreset').addEventListener('click', function () {
+      $('customTailText').value = DEFAULT_CUSTOM_TAIL_TEXT;
+      state.params.customTailText = DEFAULT_CUSTOM_TAIL_TEXT;
+      saveState();
+    });
     $('resetAll').addEventListener('click', function () {
       if (!confirm('すべての設定を初期状態に戻しますか？')) return;
       store.del(LS_KEY);
@@ -4878,7 +4886,7 @@ NovelGen.setNovelData(NOVEL_DATA);
       resetUrls();
       renderParams();
       renderRepo();
-      $('customTailText').value = '';
+      $('customTailText').value = DEFAULT_CUSTOM_TAIL_TEXT;
       log('設定を初期状態に戻しました', 'ok');
     });
 

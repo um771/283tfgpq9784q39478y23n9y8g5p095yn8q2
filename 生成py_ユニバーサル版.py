@@ -67,22 +67,22 @@ OPENING_RATE = 50
 ENDING_RATE = 50
 
 # 骨格カード
-SKELETON_RATE = 50
+SKELETON_RATE = 10
 
 # キャラテンプレ提示数
 CHAR_TEMPLATE_MIN = 12
 CHAR_TEMPLATE_MAX = 40
 
 # マルコフ連鎖パラメータ
-MARKOV_ORDER = 0  # 0=ランダム(1〜5) / 1〜5=固定
+MARKOV_ORDER = 0  # 揺らぎOFF時に使用。0=ランダム(1〜5) / 1〜5=固定
 MARKOV_LINES_MIN = 1
 MARKOV_LINES_MAX = 1000
 MARKOV_LINES_MAX_SHURYO_MODE = 1000
 MARKOV_LINES_HARD_MAX = 1000
-MARKOV_FLUCTUATION = 1
+MARKOV_FLUCTUATION = 1  # 1=各文で次数1〜4を抽選 / それ以外=指定次数固定
 
 # 文字数指定
-CHAR_COUNT_MIN = 9000
+CHAR_COUNT_MIN = 20000
 CHAR_COUNT_MAX = 20000
 
 MAX_CHAR = 119_000
@@ -1233,14 +1233,21 @@ def _get_chain(text: str, order: int, cache_key: str):
     return c
 
 
-def generate_markov_one_liner(text: str, order: int, char_limit: int = 80, cache_key: str = "__one") -> str:
+def generate_markov_one_liner(
+    text: str,
+    order: int,
+    char_limit: int = 80,
+    cache_key: str = "__one",
+    randomize_precision: bool = False,
+) -> str:
     if not text:
         return ""
     cleaned = strip_markdown(text)
     if not cleaned.strip():
         return ""
     is_eng = is_english_text(cleaned)
-    base_order = 4
+    # フロー代替行と題材断片は行ごとに抽選し、その他の1行は精度4を使う。
+    base_order = random.randint(2, 4) if randomize_precision else 4
     chain = _get_chain(cleaned, base_order, cache_key)
     if not chain:
         return ""
@@ -1270,7 +1277,7 @@ def generate_markov_text(text: str, order: int, line_count: int, char_limit: int
     is_eng = is_english_text(cleaned)
     base_order = max(1, int(order))
     if MARKOV_FLUCTUATION == 1:
-        candidate_orders = list(dict.fromkeys([max(1, base_order - 1), base_order]))
+        candidate_orders = [1, 2, 3, 4]
     else:
         candidate_orders = [base_order]
     pool = []
@@ -1303,7 +1310,9 @@ def generate_markov_text(text: str, order: int, line_count: int, char_limit: int
 
 def generate_flow_fallback_line(prefix: str, markov_text: str, char_limit: int, cache_key: str = "__fb") -> str:
     """スロット/骨格失敗時の代替：マルコフ.txtの1行マルコフで「冒頭は、〜」形式"""
-    body = generate_markov_one_liner(markov_text, 4, max(10, char_limit - len(prefix)), cache_key)
+    body = generate_markov_one_liner(
+        markov_text, 4, max(10, char_limit - len(prefix)), cache_key, randomize_precision=True
+    )
     if not body:
         return ""
     body = re.sub(r"^[\s、。・「」（）()]+", "", body)
@@ -2332,7 +2341,7 @@ def build_contents_priority(files: dict, shuryo_mode: int, use_markov: bool,
         if rem > 0:
             op = ""
             op_src = ""
-            if random.random() * 100 < num_or(SKELETON_RATE, 50):
+            if random.random() * 100 < num_or(SKELETON_RATE, 10):
                 op, op_src = generate_skeleton_flow_line("冒頭", files, min(160, rem))
             if not op and random.random() * 100 < num_or(OPENING_RATE, 100):
                 op = generate_slot_flow_line("冒頭", files, min(160, rem))
@@ -2354,7 +2363,7 @@ def build_contents_priority(files: dict, shuryo_mode: int, use_markov: bool,
         if rem > 0:
             en = ""
             en_src = ""
-            if random.random() * 100 < num_or(SKELETON_RATE, 50):
+            if random.random() * 100 < num_or(SKELETON_RATE, 10):
                 en, en_src = generate_skeleton_flow_line("終盤", files, min(160, rem))
             if not en and random.random() * 100 < num_or(ENDING_RATE, 100):
                 en = generate_slot_flow_line("終盤", files, min(160, rem))
@@ -2374,7 +2383,9 @@ def build_contents_priority(files: dict, shuryo_mode: int, use_markov: bool,
     if USE_LAST_MARKOV_LINE_MODE == 1:
         left = max_char - base_len
         frag_limit = max(1, min(120, left - len(THEME_NOTE) - 1))
-        one = generate_markov_one_liner(files.get("markov", ""), MARKOV_ORDER, frag_limit)
+        one = generate_markov_one_liner(
+            files.get("markov", ""), MARKOV_ORDER, frag_limit, randomize_precision=True
+        )
         if not one:
             one = fallback_theme_fragment(files.get("markov", ""), frag_limit)
         theme_block = one + "\n" + THEME_NOTE
@@ -2673,7 +2684,7 @@ def build_contents(chosen: dict, use_markov: bool, hero_mode: int, hero_text: st
         if rem > 0:
             op = ""
             op_src = ""
-            if random.random() * 100 < num_or(SKELETON_RATE, 50):
+            if random.random() * 100 < num_or(SKELETON_RATE, 10):
                 op, op_src = generate_skeleton_flow_line("冒頭", files_global, min(160, rem))
             if not op and random.random() * 100 < num_or(OPENING_RATE, 100):
                 op = generate_slot_flow_line("冒頭", files_global, min(160, rem))
@@ -2694,7 +2705,7 @@ def build_contents(chosen: dict, use_markov: bool, hero_mode: int, hero_text: st
         if rem > 0:
             en = ""
             en_src = ""
-            if random.random() * 100 < num_or(SKELETON_RATE, 50):
+            if random.random() * 100 < num_or(SKELETON_RATE, 10):
                 en, en_src = generate_skeleton_flow_line("終盤", files_global, min(160, rem))
             if not en and random.random() * 100 < num_or(ENDING_RATE, 100):
                 en = generate_slot_flow_line("終盤", files_global, min(160, rem))
@@ -2712,7 +2723,9 @@ def build_contents(chosen: dict, use_markov: bool, hero_mode: int, hero_text: st
     if USE_LAST_MARKOV_LINE_MODE == 1:
         left = max_char - current_len
         frag_limit = max(1, min(120, left - len(THEME_NOTE) - 1))
-        one = generate_markov_one_liner(files_global.get("markov", ""), MARKOV_ORDER, frag_limit)
+        one = generate_markov_one_liner(
+            files_global.get("markov", ""), MARKOV_ORDER, frag_limit, randomize_precision=True
+        )
         if not one:
             one = fallback_theme_fragment(files_global.get("markov", ""), frag_limit)
         theme_block = one + "\n" + THEME_NOTE
@@ -3034,7 +3047,7 @@ def _parse_cli_args():
     対応する引数:
       --mode=N             SHURYO_ONLY_MODE (0=ランダム, -1=通常, 2=モード2, 3=モード3)
       --hero=NAME          FIXED_HERO (キャラ名 or group:◯◯ or 空=ランダム)
-      --markov-order=N     MARKOV_ORDER (0=ランダム1〜5, 1〜5=固定)
+      --markov-order=N     揺らぎOFF時のMARKOV_ORDER (0=ランダム1〜5, 1〜5=固定)
       --markov-max=N       MARKOV_LINES_MAX
       --char-min=N         CHAR_COUNT_MIN
       --char-max=N         CHAR_COUNT_MAX
