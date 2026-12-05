@@ -20,6 +20,7 @@ SS.html の JavaScript エンジンと同等の出力をする。
 
 import re
 import random
+import unicodedata
 import subprocess
 import os
 import sys
@@ -1824,6 +1825,44 @@ def _parse_template(text: str):
     return header, sep, rows
 
 
+_KANJI_RUN_RE = re.compile(
+    r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\U00020000-\U0002FA1F\U00030000-\U000323AF\u3005\u3006\u3007\u303B]+"
+)
+_VARIATION_SELECTOR_RE = re.compile(r"[\uFE00-\uFE0F\U000E0100-\U000E01EF]")
+
+
+def extract_markov_ability_terms(markov_text: str) -> list[str]:
+    """マルコフ素材から、NFKC正規化した連続漢字列の候補を重複なしで返す。"""
+    normalized = unicodedata.normalize("NFKC", strip_markdown(markov_text or ""))
+    normalized = _VARIATION_SELECTOR_RE.sub("", normalized)
+    return list(dict.fromkeys(_KANJI_RUN_RE.findall(normalized)))
+
+
+def add_random_abilities_to_template_rows(rows: list[list[str]], markov_text: str) -> list[list[str]]:
+    """各一覧行を独立に1/2で能力者にし、語候補は使い切るまで重複させない。"""
+    terms = extract_markov_ability_terms(markov_text)
+    if not terms:
+        return [row[:] for row in rows]
+    random.shuffle(terms)
+    term_index = 0
+    result = []
+    for row in rows:
+        out_row = row[:]
+        if random.random() < 0.5:
+            if term_index >= len(terms):
+                random.shuffle(terms)
+                term_index = 0
+            term = terms[term_index]
+            term_index += 1
+            while len(out_row) < 3:
+                out_row.append("")
+            role = out_row[2].strip()
+            ability_label = f"能力者（能力：{term}）"
+            out_row[2] = f"{role}、{ability_label}" if role else ability_label
+        result.append(out_row)
+    return result
+
+
 def build_char_template(selected_ids: list[str], hero_text: str, shuryo_mode: int, files: dict) -> str:
     text = files.get("charaTemplate")
     if not text:
@@ -1893,7 +1932,8 @@ def build_char_template(selected_ids: list[str], hero_text: str, shuryo_mode: in
         out.append(header)
     if sep:
         out.append(sep)
-    for r in kept:
+    output_rows = add_random_abilities_to_template_rows(kept, files.get("markov", ""))
+    for r in output_rows:
         out.append("| " + " | ".join(r) + " |")
     return "\n".join(out)
 
