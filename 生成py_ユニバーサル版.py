@@ -1825,17 +1825,18 @@ def _parse_template(text: str):
     return header, sep, rows
 
 
-_KANJI_RUN_RE = re.compile(
+_ABILITY_TERM_RE = re.compile(
     r"[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\U00020000-\U0002FA1F\U00030000-\U000323AF\u3005\u3006\u3007\u303B]+"
+    r"|[\u30A1-\u30FA\u30FC\u30FD\u30FE\u31F0-\u31FF\U0001B000-\U0001B16F\U0001AFF0-\U0001AFFF]{2,}"
 )
 _VARIATION_SELECTOR_RE = re.compile(r"[\uFE00-\uFE0F\U000E0100-\U000E01EF]")
 
 
 def extract_markov_ability_terms(markov_text: str) -> list[str]:
-    """マルコフ素材から、NFKC正規化した連続漢字列の候補を重複なしで返す。"""
+    """マルコフ素材から連続漢字列と連続カタカナ2字以上を重複なしで返す。"""
     normalized = unicodedata.normalize("NFKC", strip_markdown(markov_text or ""))
     normalized = _VARIATION_SELECTOR_RE.sub("", normalized)
-    return list(dict.fromkeys(_KANJI_RUN_RE.findall(normalized)))
+    return list(dict.fromkeys(_ABILITY_TERM_RE.findall(normalized)))
 
 
 def add_random_abilities_to_template_rows(rows: list[list[str]], markov_text: str) -> list[list[str]]:
