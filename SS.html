@@ -3685,8 +3685,65 @@ var NovelGen = (function () {
       (cp >= 0x1AFF0 && cp <= 0x1AFFF);
   }
 
+  function extractEnglishAbilityTerms(normalizedText) {
+    var cleaned = String(normalizedText || '')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/g, ' ')
+      .replace(/[@#][A-Za-z0-9_]+/g, ' ')
+      .replace(/[A-Za-z0-9-]+\.[A-Za-z0-9.-]+(?:\/\S*)?/g, ' ');
+    var tokenRe = /[A-Za-z\u00C0-\u024F0-9]+/g;
+    var tokens = [], match;
+    while ((match = tokenRe.exec(cleaned)) !== null) {
+      var raw = match[0];
+      if (!/[0-9]/.test(raw)) {
+        tokens.push({ word: raw, start: match.index, end: match.index + raw.length });
+      }
+    }
+    var lowerFreq = {}, totalLower = 0;
+    tokens.forEach(function (t) {
+      if (t.word === t.word.toLowerCase()) {
+        lowerFreq[t.word] = (lowerFreq[t.word] || 0) + 1;
+        totalLower++;
+      }
+    });
+    var threshold = Math.max(4, Math.ceil(totalLower * 0.008));
+    var highFreqLower = {};
+    Object.keys(lowerFreq).forEach(function (k) {
+      if (lowerFreq[k] >= threshold) highFreqLower[k] = true;
+    });
+    function isValidWord(w) {
+      if (/(.)\1\1/i.test(w)) return false;
+      var hasUpper = w !== w.toLowerCase();
+      if (hasUpper) return Array.from(w).length >= 3;
+      return Array.from(w).length >= 4 && !highFreqLower[w];
+    }
+    var out = [], seen = {}, prevValid = null;
+    tokens.forEach(function (t) {
+      if (isValidWord(t.word)) {
+        var key = t.word.toLowerCase();
+        if (!seen[key]) {
+          seen[key] = true;
+          out.push(t.word);
+        }
+        if (prevValid && cleaned.slice(prevValid.end, t.start) === ' ') {
+          var phrase = prevValid.word + ' ' + t.word;
+          var pKey = phrase.toLowerCase();
+          if (!seen[pKey]) {
+            seen[pKey] = true;
+            out.push(phrase);
+          }
+        }
+        prevValid = t;
+      } else {
+        prevValid = null;
+      }
+    });
+    return out;
+  }
+
   function extractMarkovAbilityTerms(markovText) {
-    var chars = Array.from(normalizeAbilityCandidateText(stripMarkdown(markovText || '')));
+    var normalized = normalizeAbilityCandidateText(stripMarkdown(markovText || ''));
+    var chars = Array.from(normalized);
     var terms = [], seen = {}, run = '', runType = '';
     function flushRun() {
       if (run && (runType !== 'katakana' || Array.from(run).length >= 2) && !seen[run]) {
@@ -3705,6 +3762,13 @@ var NovelGen = (function () {
       }
     });
     flushRun();
+    extractEnglishAbilityTerms(normalized).forEach(function (eng) {
+      var k = eng.toLowerCase();
+      if (!seen[k]) {
+        seen[k] = true;
+        terms.push(eng);
+      }
+    });
     return terms;
   }
 

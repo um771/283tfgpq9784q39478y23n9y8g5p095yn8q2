@@ -1832,11 +1832,69 @@ _ABILITY_TERM_RE = re.compile(
 _VARIATION_SELECTOR_RE = re.compile(r"[\uFE00-\uFE0F\U000E0100-\U000E01EF]")
 
 
+def _extract_english_ability_terms(normalized: str) -> list[str]:
+    """ノイズを除去し、大文字含む3字以上・小文字4字以上(高頻度自動除外)＋連続2語フレーズを抽出する。"""
+    cleaned = re.sub(r"https?://\S+", " ", normalized or "")
+    cleaned = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+", " ", cleaned)
+    cleaned = re.sub(r"[@#][A-Za-z0-9_]+", " ", cleaned)
+    cleaned = re.sub(r"[A-Za-z0-9-]+\.[A-Za-z0-9.-]+(?:/\S*)?", " ", cleaned)
+
+    tokens = []
+    for m in re.finditer(r"[A-Za-z\u00C0-\u024F0-9]+", cleaned):
+        raw = m.group(0)
+        if not re.search(r"[0-9]", raw):
+            tokens.append((raw, m.start(), m.end()))
+
+    lower_freq: dict[str, int] = {}
+    total_lower = 0
+    for w, _, _ in tokens:
+        if w == w.lower():
+            lower_freq[w] = lower_freq.get(w, 0) + 1
+            total_lower += 1
+
+    threshold = max(4, (total_lower * 8 + 999) // 1000)
+    high_freq_lower = {k for k, v in lower_freq.items() if v >= threshold}
+
+    def is_valid_word(w: str) -> bool:
+        if re.search(r"(.)\1\1", w, re.I):
+            return False
+        if w != w.lower():
+            return len(w) >= 3
+        return len(w) >= 4 and w not in high_freq_lower
+
+    out: list[str] = []
+    seen: set[str] = set()
+    prev_valid = None
+    for w, start, end in tokens:
+        if is_valid_word(w):
+            key = w.lower()
+            if key not in seen:
+                seen.add(key)
+                out.append(w)
+            if prev_valid is not None and cleaned[prev_valid[2]:start] == " ":
+                phrase = f"{prev_valid[0]} {w}"
+                pkey = phrase.lower()
+                if pkey not in seen:
+                    seen.add(pkey)
+                    out.append(phrase)
+            prev_valid = (w, start, end)
+        else:
+            prev_valid = None
+    return out
+
+
 def extract_markov_ability_terms(markov_text: str) -> list[str]:
-    """マルコフ素材から連続漢字列と連続カタカナ2字以上を重複なしで返す。"""
+    """マルコフ素材から連続漢字列・連続カタカナ2字以上・英語候補を重複なしで返す。"""
     normalized = unicodedata.normalize("NFKC", strip_markdown(markov_text or ""))
     normalized = _VARIATION_SELECTOR_RE.sub("", normalized)
-    return list(dict.fromkeys(_ABILITY_TERM_RE.findall(normalized)))
+    terms = list(dict.fromkeys(_ABILITY_TERM_RE.findall(normalized)))
+    seen_lower = {t.lower() for t in terms}
+    for eng in _extract_english_ability_terms(normalized):
+        k = eng.lower()
+        if k not in seen_lower:
+            seen_lower.add(k)
+            terms.append(eng)
+    return terms
 
 
 def add_random_abilities_to_template_rows(rows: list[list[str]], markov_text: str) -> list[list[str]]:
