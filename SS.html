@@ -276,13 +276,6 @@ footer { text-align: center; color: #5b6378; font-size: 11px; padding: 24px 0 40
         </thead>
         <tbody id="slotBody"></tbody>
       </table>
-      <div style="margin-top:10px;">
-        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
-          <label for="customTailText" style="font-size:12px;color:var(--text-dim);flex:1;">📌 末尾追加テキスト（視点行と文字数行の間に挿入。空欄なら追加なし）</label>
-          <button id="customTailPreset" type="button" title="指定文で上書き" aria-label="指定文で上書き" style="background:var(--bg3);color:var(--text-dim);border:1px solid var(--border);border-radius:6px;padding:2px 7px;font-size:13px;line-height:1.2;cursor:pointer;">↺</button>
-        </div>
-        <textarea id="customTailText" rows="3" placeholder="空欄なら追加なし。入力内容はこのブラウザへ自動保存されます。" style="width:100%;background:#0c0e14;color:var(--text);border:1px solid var(--border);border-radius:7px;padding:6px;font-size:12px;resize:vertical;box-sizing:border-box;margin-top:4px;"></textarea>
-      </div>
     </section>
 
     <section class="block">
@@ -321,7 +314,7 @@ footer { text-align: center; color: #5b6378; font-size: 11px; padding: 24px 0 40
         <li><b>マルコフ.txt や 最後.txt、各キャラ資料をリポジトリ上で編集して保存 → このページで生成</b> すれば、最新版が反映されます（毎回最新を取得）。</li>
         <li>資料オンリーモード（-1／3）では、11資料のキャラ計29名に対して優先度をランダム設定し、上から所属する資料（二次創作・超加速・ラボ組・学校組・またんき・フサギコ・ぃょぅ・ツン・渡辺さん・ハイン・でぃ）のtxtを追加していき、文字数上限に収まる順番までをプロンプト先頭へ追加します。<b>視点キャラ固定時は固定キャラの所属txtが採用されていることを確認し、不採用ならリトライします</b>（例：ブーン固定なのに二次創作.txt不採用、という破綻は起きません。優先度の順序自体は改変しません）。</li>
         <li><b>一人称視点指定（全モード共通）</b>：<b>一人称視点指定レート（％・既定50）</b>の確率で、末尾固定ブロックの <code>今回の視点は[ ～ ]です</code> の直後に<b>空行を挟まず</b> <code>一人称視点の形式で書くこと</code> を追加します（トーンブロックの後・<code>文字数は～文字</code> の前の固定位置）。ヒットした回は視点なしレート・視点モード0を無視して必ず視点行を出します（続き.txtによる視点抑止中を除く）。資料オンリーモードの設定値（-1／2／3およびランダム）に関係なく全モードで動作します。</li>
-        <li><b>末尾追加テキスト（全モード共通）</b>：「データファイル（参照元）」枠の下部にある入力欄の文章を、末尾固定ブロックの <code>今回の視点は～</code>（視点行がある場合はその直後・一人称指定行よりも後）と <code>文字数は～文字</code> の間に挿入します（改行も保持されます）。初期値には本文以外を出力しないための指示文が入り、右側の小ボタンでその文を入力欄へ上書きできます。空欄なら何も追加されません。入力内容はブラウザへ自動保存され、「すべて初期状態に戻す」で初期値に戻ります。</li>
+        <li><b>末尾追加テキスト（全モード共通）</b>：「データファイル（参照元）」表の <code>末尾追加テキスト</code> スロットで取得した文章を、末尾固定ブロックの <code>今回の視点は～</code>（視点行がある場合はその直後・一人称指定行よりも後）と <code>文字数は～文字</code> の間に挿入します（改行も保持されます）。初期状態では「テキスト直接入力」になっており、本文以外を出力しないための指示文があらかじめ入っています（<code>↺</code> ボタンで既定文に戻せます）。必要に応じて「GitHub（リポジトリ参照）」「ローカルファイル」「なし」へ切り替えられ、空欄または「なし」なら何も追加されません。「すべて初期状態に戻す」で既定状態に戻ります。</li>
         <li><b>冒頭／終盤の骨格カード生成（構造層・既定ON）</b>：辞書は<b>既存の <code>冒頭スロット.txt</code> / <code>終盤スロット.txt</code> と同じファイル</b>から読み、中身を自動判別します。<code>#AXIS</code>／<code>#TEXT</code> を含む<b>骨格辞書形式</b>が入っていた場合はこちらを優先し、冒頭の型・決着機構・犠牲・決着の確定度など独立した軸から<b>物語骨格カード</b>を1枚抽選して「冒頭は、〜」「終盤は、〜」を合成します。<code>#AXIS</code>／<code>#TEXT</code> を含まない辞書では骨格カードは生成されず、マルコフ代替に回ります。辞書はリポジトリ上で編集するだけで反映されます。辞書の軸値には <code>文{…}</code>／<code>句{…}</code> の文章化テンプレートを書けます。部品は <code>+</code> で区切り、<code>#軸名</code> で軸値を、<code>=文字列</code> で固定文字列を、<code>スロット名@#軸名</code> で他の軸の値をタグにした語彙絞り込みを表します。スロット名が「・」で終わるときは、その軸の値をスロット名に連結して語彙プールを選び分けます（<code>被り名詞・@#被り対象</code> → スロット「<code>被り名詞・道具</code>」）。これにより「何が×どう壊れるか×いつ×どこで」のように軸を直交させて問題を合成でき、語彙を1行足すたびに掛け算で組合せが増えます。文法の一致は語彙と軸に付けた条件で担保します。<code>#KEY</code> 行では、意味的重複のリジェクションで比べる軸だけを指定できます。単語ではなく<b>物語機能</b>を分散させることで、「日常→異変発見→調査・逃走」「能力ルール対決→条件反転→犠牲」への収束を防ぎます。直近の生成履歴で出過ぎた軸の重みは自動的に下がり、直近カードと物語機能が近い組合せは引き直されます（意味的重複のリジェクション）。履歴はブラウザの localStorage に保存され、ページをまたいで偏りが補正されます。生成した行の直後には抽選カードの中身を<code>［冒頭の型=…｜…｜犠牲=…］</code>（終盤は<code>［終盤の形式=…｜決着機構=…｜…］</code>）の<b>構造タグとしてプロンプト本体に同梱</b>し、執筆AIが物語機能から逃げられないようにします。特に犠牲=死亡は、ぼかさず<b>死亡エンドとして直接描くよう指示文で強制</b>します。</li>
         <li><b>フロー指示文</b>：骨格カードで組み立てた1行の直後には、抽選された骨格の各項目を執筆AIへ強制する指示文（構造タグ <code>［…］</code> とセット）を置きます。マルコフ連鎖で組み立てた1行の直後には、文が破綻していても意図を補完して強引に解釈させる指示を含めた文を置きます。<b>「冒頭は、〜」「終盤は、〜」の行自体は毎回必ず入り</b>、<b>骨格カード生成レート（％・既定10）</b>が「この行が骨格カード由来になる確率」を決めます（骨格を外した場合・辞書が取得できない場合・試行回数内に合格文が出ない場合は、マルコフ連鎖で1行を組み立てます）。</li>
         <li><b>ブロックランダム順モード</b>（デフォルトOFF）をONにすると、プロンプトの各ブロック（採用キャラ資料群・関係ルール・SS.txt・共通.txt・各マルコフ＋区切り・最後.txt・キャラテンプレ・冒頭／終盤／テーマ／トーン等）を毎回ランダムな順番に並べ替えます。<b>「視点提示 → 文字数指定」の2つだけはシャッフルされず、常に最後の固定位置</b>（一人称指定行は視点提示の一部として同じく固定）です。「マルコフ文＋これは資料です」等のペアは順序のまま維持されます。</li>
@@ -2807,7 +2800,8 @@ var NovelGen = (function () {
       // ★ 末尾追加テキスト（customTailText）：視点ブロック（ある場合）と文字数指定の
       //   間にユーザー任意の文章をそのまま挿入する。空文字（既定）なら何も追加しない。
       //   挿入分も extraLen(finalTailBlocks) の文字数上限計算に自動的に含まれる。
-      var customTail = (typeof P.customTailText === 'string') ? P.customTailText.trim() : '';
+      var rawCustomTail = (files && Object.prototype.hasOwnProperty.call(files, 'customTail')) ? files.customTail : P.customTailText;
+      var customTail = (typeof rawCustomTail === 'string') ? rawCustomTail.trim() : '';
       if (customTail) blocks.push(customTail);
       blocks.push(charCountText);
       return blocks;
@@ -3283,7 +3277,8 @@ var NovelGen = (function () {
     var charCountText = '文字数は' + charMin + '~' + charMax + '文字';
     // ★ 末尾追加テキスト（customTailText）：視点行（ある場合）と文字数指定の間の
     //   固定位置にユーザー任意の文章を挿入する。空文字（既定）なら何も追加しない。
-    var customTailM2 = (typeof P.customTailText === 'string') ? P.customTailText.trim() : '';
+    var rawCustomTailM2 = (files && Object.prototype.hasOwnProperty.call(files, 'customTail')) ? files.customTail : P.customTailText;
+    var customTailM2 = (typeof rawCustomTailM2 === 'string') ? rawCustomTailM2.trim() : '';
 
     // ★ 視点固定時（モード2含む全モード共通）はsuppress・視点モード・視点なしレートを
     // 無視して必ず固定視点を付ける。モード2は資料採用なしが仕様のため、視点と
@@ -4353,6 +4348,8 @@ NovelGen.setNovelData(NOVEL_DATA);
   // ============================================================
   var DEFAULT_REPO = { owner: 'um771', repo: '283tfgpq9784q39478y23n9y8g5p095yn8q2', branch: 'main' };
 
+  var DEFAULT_CUSTOM_TAIL_TEXT = 'シンプルな黒UIにすること。本文以外の要素（豪華なUI装飾・演出・画像・設定資料・視点、文字数などのメタ情報等）を絶対に入れてはいけない。';
+
   var SLOTS = [
     { id: 'shiryou',     label: '資料.txt',   repoFile: '資料.txt',   defMode: 'none',   note: 'リポジトリに無い場合はスキップ' },
     { id: 'ss',          label: 'SS.txt',    repoFile: 'SS.txt',    defMode: 'github' },
@@ -4376,9 +4373,9 @@ NovelGen.setNovelData(NOVEL_DATA);
     { id: 'last',        label: '最後.txt',   repoFile: '最後.txt',   defMode: 'github' },
     { id: 'kinshi',      label: '禁止.txt',   repoFile: '禁止.txt',   defMode: 'none',   note: 'リポジトリに無い場合はスキップ' },
     { id: 'tsuzuki',     label: '続き.txt',   repoFile: '続き.txt',   defMode: 'none',   note: '長さで末尾指示が変わる（無ければ無し）' },
+    { id: 'customTail',  label: '末尾追加テキスト', repoFile: '末尾追加.txt', defMode: 'text', defText: DEFAULT_CUSTOM_TAIL_TEXT, note: '視点行と文字数行の間に挿入（既定は直入力／外部ファイルも可）' },
   ];
 
-  var DEFAULT_CUSTOM_TAIL_TEXT = 'シンプルな黒UIにすること。本文以外の要素（豪華なUI装飾・演出・画像・設定資料・視点、文字数などのメタ情報等）を絶対に入れてはいけない。';
 
   var DEFAULT_PARAMS = {
     // 基本
@@ -4511,8 +4508,12 @@ NovelGen.setNovelData(NOVEL_DATA);
     params: Object.assign({}, DEFAULT_PARAMS),
   };
 
+  function defaultSlotState(s) {
+    return { mode: s.defMode, url: '', text: s.defText || '', fileName: '' };
+  }
+
   SLOTS.forEach(function (s) {
-    state.slots[s.id] = { mode: s.defMode, url: '', text: '', fileName: '' };
+    state.slots[s.id] = defaultSlotState(s);
   });
 
   function slotUrl(slot) {
@@ -4548,8 +4549,13 @@ NovelGen.setNovelData(NOVEL_DATA);
       if (data.repo) state.repo = Object.assign({}, DEFAULT_REPO, data.repo);
       SLOTS.forEach(function (s) {
         var d = (data.slots || {})[s.id];
-        if (d) state.slots[s.id] = Object.assign({ mode: s.defMode, url: '', text: '', fileName: '' }, d);
-        else state.slots[s.id] = { mode: s.defMode, url: '', text: '', fileName: '' };
+        if (d) state.slots[s.id] = Object.assign(defaultSlotState(s), d);
+        else {
+          state.slots[s.id] = defaultSlotState(s);
+          if (s.id === 'customTail' && data.params && typeof data.params.customTailText === 'string') {
+            state.slots[s.id].text = data.params.customTailText;
+          }
+        }
         if (state.slots[s.id].mode === 'github' && !state.slots[s.id].url) state.slots[s.id].url = slotUrl(s);
       });
       state.params = Object.assign({}, DEFAULT_PARAMS, data.params || {});
@@ -4634,11 +4640,31 @@ NovelGen.setNovelData(NOVEL_DATA);
         tdInput.appendChild(span);
       } else if (st.mode === 'text') {
         var ta = document.createElement('textarea');
-        ta.rows = 2;
+        ta.rows = (s.id === 'customTail') ? 3 : 2;
         ta.value = st.text || '';
-        ta.placeholder = 'この資料の内容を直接貼り付け';
+        ta.placeholder = (s.id === 'customTail') ? '空欄なら追加なし。入力内容はこのブラウザへ自動保存されます。' : 'この資料の内容を直接貼り付け';
         ta.addEventListener('input', function () { st.text = ta.value; saveState(); });
-        tdInput.appendChild(ta);
+        if (s.defText != null) {
+          var rowWrap = document.createElement('div');
+          rowWrap.style.cssText = 'display:flex;align-items:flex-start;gap:6px;';
+          ta.style.flex = '1';
+          rowWrap.appendChild(ta);
+          var presetBtn = document.createElement('button');
+          presetBtn.type = 'button';
+          presetBtn.textContent = '↺';
+          presetBtn.title = '既定文で上書き';
+          presetBtn.setAttribute('aria-label', '既定文で上書き');
+          presetBtn.style.cssText = 'background:var(--bg3);color:var(--text-dim);border:1px solid var(--border);border-radius:6px;padding:3px 7px;font-size:13px;line-height:1.2;cursor:pointer;flex-shrink:0;';
+          presetBtn.addEventListener('click', function () {
+            ta.value = s.defText;
+            st.text = s.defText;
+            saveState();
+          });
+          rowWrap.appendChild(presetBtn);
+          tdInput.appendChild(rowWrap);
+        } else {
+          tdInput.appendChild(ta);
+        }
       } else {
         tdInput.textContent = '—';
       }
@@ -5002,30 +5028,17 @@ NovelGen.setNovelData(NOVEL_DATA);
       log('全ファイルの参照先をリポジトリ（' + state.repo.owner + '/' + state.repo.repo + ' ' + state.repo.branch + '）に戻しました', 'ok');
     });
 
-    // 末尾追加テキスト（「今回の視点は～」と「文字数は～文字」の間に挿入）。
-    // 空（既定）なら何も追加しない。入力は他の設定と同様に自動保存される。
-    $('customTailText').value = state.params.customTailText || '';
-    $('customTailText').addEventListener('input', function () {
-      state.params.customTailText = $('customTailText').value;
-      saveState();
-    });
-    $('customTailPreset').addEventListener('click', function () {
-      $('customTailText').value = DEFAULT_CUSTOM_TAIL_TEXT;
-      state.params.customTailText = DEFAULT_CUSTOM_TAIL_TEXT;
-      saveState();
-    });
     $('resetAll').addEventListener('click', function () {
       if (!confirm('すべての設定を初期状態に戻しますか？')) return;
       store.del(LS_KEY);
       state.repo = Object.assign({}, DEFAULT_REPO);
       state.params = Object.assign({}, DEFAULT_PARAMS);
       SLOTS.forEach(function (s) {
-        state.slots[s.id] = { mode: s.defMode, url: '', text: '', fileName: '' };
+        state.slots[s.id] = defaultSlotState(s);
       });
       resetUrls();
       renderParams();
       renderRepo();
-      $('customTailText').value = DEFAULT_CUSTOM_TAIL_TEXT;
       log('設定を初期状態に戻しました', 'ok');
     });
 
