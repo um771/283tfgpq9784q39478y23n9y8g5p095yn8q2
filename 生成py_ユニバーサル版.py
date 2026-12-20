@@ -243,6 +243,17 @@ def load_special_hero_labels():
     return SPECIAL_HERO_LABELS
 
 
+def special_hero_labels_for_files(files: dict | None = None) -> list[str]:
+    """特殊視点と汎用キャラのラベル候補。入力ファイルを優先し、なければ既存の読込経路へ戻す。"""
+    text = (files or {}).get("tachiba")
+    if text:
+        labels = [line.strip() for line in text.splitlines()
+                  if line.strip() and not line.strip().startswith("#")]
+        if labels:
+            return labels
+    return load_special_hero_labels()
+
+
 SPECIAL_HERO_LABELS = [
     "部外者",
     "門外漢",
@@ -2320,6 +2331,23 @@ def extract_markov_ability_terms(markov_text: str) -> list[str]:
     return terms
 
 
+def add_random_special_labels_to_template_rows(rows: list[list[str]], labels: list[str]) -> list[list[str]]:
+    """各一覧行を独立に1/2で選び、立場ラベルを性格テンプレの先頭に付ける。"""
+    if not labels:
+        return [row[:] for row in rows]
+    result = []
+    for row in rows:
+        out_row = row[:]
+        if random.random() < 0.5:
+            while len(out_row) < 4:
+                out_row.append("")
+            label = random.choice(labels)
+            personality = out_row[3].strip()
+            out_row[3] = f"{label}。{personality}" if personality else label
+        result.append(out_row)
+    return result
+
+
 def add_random_abilities_to_template_rows(rows: list[list[str]], markov_text: str) -> list[list[str]]:
     """各一覧行を独立に1/2で能力者にし、語候補は使い切るまで重複させない。"""
     terms = extract_markov_ability_terms(markov_text)
@@ -2415,6 +2443,10 @@ def build_char_template(selected_ids: list[str], hero_text: str, shuryo_mode: in
     if sep:
         out.append(sep)
     output_rows = add_random_abilities_to_template_rows(kept, files.get("markov", ""))
+    # 能力者抽選とは独立して、各行の性格テンプレに立場ラベルを1/2で付与する。
+    output_rows = add_random_special_labels_to_template_rows(
+        output_rows, special_hero_labels_for_files(files)
+    )
     for r in output_rows:
         out.append("| " + " | ".join(r) + " |")
     return "\n".join(out)
@@ -3636,6 +3668,7 @@ if __name__ == "__main__":
         "last": safe_read(last_file),
         "tsuzuki": safe_read(tsuzuki_file),
         "markov": safe_read(markov_file),
+        "tachiba": safe_read(tachiba_file),
         "tone": safe_read(tone_file),
         "openingSlot": safe_read(opening_slot_file),
         "endingSlot": safe_read(ending_slot_file),

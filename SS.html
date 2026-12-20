@@ -3681,6 +3681,22 @@ var NovelGen = (function () {
     return terms;
   }
 
+  function addRandomSpecialLabelsToTemplateRows(rows, labels) {
+    var candidates = (labels || []).filter(function (label) { return !!String(label || '').trim(); });
+    if (!candidates.length) return rows.map(function (row) { return row.slice(); });
+    return rows.map(function (row) {
+      var outRow = row.slice();
+      // 能力者タグとは独立した、キャラクターごとの1/2抽選。
+      if (Math.random() < 0.5) {
+        while (outRow.length < 4) outRow.push('');
+        var label = choice(candidates);
+        var personality = (outRow[3] || '').trim();
+        outRow[3] = personality ? label + '。' + personality : label;
+      }
+      return outRow;
+    });
+  }
+
   function addRandomAbilitiesToTemplateRows(rows, markovText) {
     var terms = extractMarkovAbilityTerms(markovText);
     if (!terms.length) return rows.map(function (row) { return row.slice(); });
@@ -3797,6 +3813,8 @@ var NovelGen = (function () {
     if (header) out.push(header);
     if (sep) out.push(sep);
     var outputRows = addRandomAbilitiesToTemplateRows(kept, files.markov || '');
+    // 立場.txtの候補（特殊視点ラベル）を、能力者抽選と独立に性格テンプレ先頭へ付与。
+    outputRows = addRandomSpecialLabelsToTemplateRows(outputRows, specialLabelCandidates(files));
     outputRows.forEach(function (r) { out.push('| ' + r.join(' | ') + ' |'); });
     return out.join('\n');
   }
@@ -4235,7 +4253,8 @@ var NovelGen = (function () {
     _matIdForHeroName: matIdForHeroName,
     _heroEntryForName: heroEntryForName,
     _specialHeroCandidates: specialHeroCandidates,
-    _parseCharaTemplateRows: parseCharaTemplateRows
+    _parseCharaTemplateRows: parseCharaTemplateRows,
+    _addRandomSpecialLabelsToTemplateRows: addRandomSpecialLabelsToTemplateRows
   };
 })();
 
